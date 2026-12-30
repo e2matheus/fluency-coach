@@ -42,7 +42,6 @@ router.post('/synthesize', async (req, res) => {
     console.log('Synthesize request received:', {
         openaiEnabled,
         openaiExists: !!openai,
-        text: req.body.text,
         language: req.body.language
     });
 
