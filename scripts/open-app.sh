@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # Open Fluency Coach as its own app: start its local server when it is not running, then show the
-# installed Chrome app, or a browser tab when it is not installed. How it works: docs/STANDALONE_APP.md
+# installed Chrome app. When it is not installed, show it in a window of its own, without tabs or an
+# address bar. How it works: docs/STANDALONE_APP.md
 #
 #   scripts/open-app.sh                start in the background and return at once
 #   scripts/open-app.sh --foreground   keep the server in this terminal (Ctrl + C stops it)
@@ -30,21 +31,45 @@ is_coach_up() {
   curl -fsS -m 2 "$URL/api/health" 2>/dev/null | grep -q '"app":"fluency-coach"'
 }
 
+# A value of the installed app, or nothing.
+app_info() {
+  /usr/libexec/PlistBuddy -c "Print :$1" "$COACH_APP/Contents/Info.plist" 2>/dev/null || true
+}
+
 # Chrome is asked to launch the app by its id, as the Dock does. Opening the .app only activates it,
 # which shows nothing when it is running with its window closed.
 show_coach() {
-  local app_id=""
-  if [[ -d "$COACH_APP" ]]; then
-    app_id=$(/usr/libexec/PlistBuddy -c 'Print :CrAppModeShortcutID' "$COACH_APP/Contents/Info.plist" 2>/dev/null || true)
+  local app_id="" installed=0
+  # The installed app keeps the address it was installed with, so it only serves for that port.
+  if [[ "$(app_info CrAppModeShortcutURL)" == "$URL/" ]]; then
+    installed=1
+    app_id=$(app_info CrAppModeShortcutID)
   fi
   if [[ -n "$app_id" && -x "$CHROME_BIN" ]]; then
     nohup "$CHROME_BIN" --app-id="$app_id" >/dev/null 2>&1 &
-  elif [[ -d "$COACH_APP" ]]; then
+  elif [[ "$installed" == 1 ]]; then
     open "$COACH_APP"
+  elif [[ -x "$CHROME_BIN" ]]; then
+    nohup "$CHROME_BIN" --app="$URL" >/dev/null 2>&1 &
   else
     open "$URL"
   fi
 }
+
+# Whether something in the page's code is newer than the file given.
+changed_since() {
+  [[ -n "$(find "${@:2}" -newer "$1" -print -quit)" ]]
+}
+
+# npm writes these two files last, so a missing one means that an install did not finish.
+[[ -f server/node_modules/.package-lock.json && -f client/node_modules/.package-lock.json ]] &&
+  ! changed_since client/node_modules/.package-lock.json client/package-lock.json &&
+  ! changed_since server/node_modules/.package-lock.json server/package-lock.json ||
+  npm run setup
+[[ -f client/dist/index.html ]] &&
+  ! changed_since client/dist/index.html client/src client/public client/index.html \
+    client/vite.config.js client/package-lock.json ||
+  npm run build
 
 if is_coach_up; then
   show_coach
@@ -55,9 +80,6 @@ if lsof -i ":${PORT}" -sTCP:LISTEN -t >/dev/null 2>&1; then
   echo "Another program is using port ${PORT}. Set PORT to a free one." >&2
   exit 1
 fi
-
-[[ -d server/node_modules && -d client/node_modules ]] || npm run setup
-[[ -f client/dist/index.html ]] || npm run build
 
 if [[ "$FOREGROUND" == 1 ]]; then
   exec node server/index.js

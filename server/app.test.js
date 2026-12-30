@@ -73,3 +73,10 @@ test('refuses other devices, other names, other sites and plain forms', () => {
   assert.equal(refusal({ ...local, origin: 'null' }), 'origin');
   assert.equal(refusal({ ...local, method: 'POST', contentType: 'text/plain' }), 'content-type');
 });
+
+test('the API answers the coach and refuses another site', async () => {
+  const synthesize = (headers) => request('POST', '/api/tts/synthesize', { 'content-type': json, ...headers }, '{}');
+  assert.equal((await synthesize({ origin: 'https://example.com' })).status, 403);
+  assert.equal((await request('GET', '/api/health', { host: 'evil.example' })).status, 403);
+  assert.equal((await request('GET', '/api/health', { origin: `http://127.0.0.1:${port}` })).status, 200);
+});

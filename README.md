@@ -31,21 +31,23 @@ An application that generates stories, in both the native and the target languag
 
 To work on the code, run `npm start` in one terminal and `npm --prefix client run dev` in another,
 and open `http://localhost:5173`. After a change in `client/`, run `npm run build` to see it in the
-app. `npm test` checks the server.
+app. `npm test` checks the server, the stories, the saved progress and the playback.
 
 ## Standalone App
 
 Fluency Coach can run as its own app, with its own window, Dock icon and Cmd-Tab entry (macOS and
 Google Chrome):
 
-1. Run `scripts/open-app.sh`. The first time it opens a browser tab at `http://localhost:3200`.
-2. In Chrome, press the install icon at the right of the address bar.
-3. From then on, `scripts/open-app.sh` opens the app instead of a tab. Point a launcher hotkey
-   (Alfred, Raycast, Shortcuts) at it to open the coach from anywhere.
+1. Run `scripts/open-app.sh`. The coach opens in its own window, without tabs or an address bar.
+2. To give it a Dock icon too, open `http://localhost:3200` in a normal Chrome tab and press the
+   install icon at the right of the address bar. From then on, the script opens the installed app and
+   brings back its window when it is already open.
+3. Point a launcher hotkey (Alfred, Raycast, Shortcuts) at the script to open the coach from anywhere.
 
 **Quit** stops the server and closes the window. The app needs its local server, so open it with the
 script and not from the Dock after quitting.
 
+Step-by-step guide for a new user: [docs/OPENING_THE_COACH.md](docs/OPENING_THE_COACH.md).
 How it works, with diagrams: [docs/STANDALONE_APP.md](docs/STANDALONE_APP.md).
 
 ## Using the Application
@@ -53,8 +55,10 @@ How it works, with diagrams: [docs/STANDALONE_APP.md](docs/STANDALONE_APP.md).
 ### Step-by-Step Practice Guide
 
 1. Initial Setup:
-    - Click "Create New Story" to generate a practice story
-    - Stories contain English and Spanish versions of the same text
+    - Choose a level (Easy, Medium or Hard) and press "Start a story"
+    - There are 12 stories, in English and Spanish, and each one repeats a structure or a sound
+    - ✏️ opens another story of the level, 📚 lists them all, 💾 saves the story and its phase
+    - The coach opens again where you left it. It keeps this in the browser, on your computer
 
 2. Practice Phases:
     - **Phase 1**:
@@ -82,7 +86,7 @@ How it works, with diagrams: [docs/STANDALONE_APP.md](docs/STANDALONE_APP.md).
 graph TD
     A[Start App] --> B{Story Exists?}
     B -->|No| C[Show Welcome Screen]
-    C --> D[Create New Story]
+    C --> D[Choose a level and start]
     B -->|Yes| E[Show Practice Screen]
     E --> F{Select Phase}
     F -->|Phase 1| G[Show Both Languages]
@@ -109,41 +113,19 @@ graph TD
 
 ### Key Features
 
-1. Speech Synthesis:
-    ```javascript
-    const speak = (text, lang = 'en-US') => {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = lang;
-        utterance.rate = 0.9;
-        window.speechSynthesis.speak(utterance);
-    };
-    ```
+1. Speech Synthesis (`client/src/lib/speaker.js`): reads one sentence after another, with the
+   browser's voice or with OpenAI's, and stops when you ask or open something else.
 
 2. Phase Management:
     - State-based UI rendering
     - Conditional content display
     - Progressive learning approach
 
-### Algorithm Concepts
+### Stories
 
-1. Story Structure:
-    ```javascript
-    {
-        title: string,
-        sentences: [
-            {
-                english: string,
-                spanish: string,
-                audioUrl: string
-            }
-        ]
-    }
-    ```
-
-2. Phase Logic:
-    - Phase 1: Display index % 2 === 0
-    - Phase 2: Display index === 0
-    - Phase 3: Audio only
+`client/src/data/stories.js` holds the stories. To add one, copy an entry and change its `id`,
+`title`, `level`, `focus` (what it repeats), `sentences` and `words` (hints for words of the text).
+`npm test` finds a missing translation or a hint for a word that is not in the text.
 
 ## Future Enhancements
 
@@ -178,9 +160,8 @@ graph TD
     - Browser dependency
 
 2. Story Management:
-    - Fixed story content
-    - No persistence
-    - Limited editing
+    - Fixed list of stories
+    - No editing in the app
 
 ## Contributing
 
@@ -264,7 +245,7 @@ The application includes an interactive word translation feature that helps user
 
 ### Technical Notes
 
-- Translations are managed through a centralized translation service
+- Each story keeps the hints for its words in `client/src/data/stories.js`
 - Tooltips are positioned dynamically based on viewport space
 - The feature is automatically disabled for Spanish text sections
 - Uses styled-components for consistent styling

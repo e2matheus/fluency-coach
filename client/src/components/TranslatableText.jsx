@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import HoverableWord from './HoverableWord';
+import { wordKey } from '../lib/practice';
 
 const Container = styled.div`
   display: inline;
 `;
 
-const TranslatableText = ({ text, translations, isEnglish = false }) => {
+const TranslatableText = ({ text, hints }) => {
   const [isAltMode, setIsAltMode] = useState(false);
 
   useEffect(() => {
@@ -25,12 +27,17 @@ const TranslatableText = ({ text, translations, isEnglish = false }) => {
       }
     };
 
+    // With Cmd-Tab the key is released in another app, and this page does not hear it.
+    const handleBlur = () => setIsAltMode(false);
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
     };
   }, []);
 
@@ -46,14 +53,18 @@ const TranslatableText = ({ text, translations, isEnglish = false }) => {
           <HoverableWord
             key={index}
             word={word}
-            translation={translations[word.toLowerCase()] || word}
+            hint={hints[wordKey(word)]}
             isAltMode={isAltMode}
-            isEnglish={isEnglish}
           />
         );
       })}
     </Container>
   );
+};
+
+TranslatableText.propTypes = {
+  text: PropTypes.string.isRequired,
+  hints: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string)).isRequired
 };
 
 export default TranslatableText; 
