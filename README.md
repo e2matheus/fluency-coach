@@ -38,10 +38,11 @@ app. `npm test` checks the server.
 Fluency Coach can run as its own app, with its own window, Dock icon and Cmd-Tab entry (macOS and
 Google Chrome):
 
-1. Run `scripts/open-app.sh`. The first time it opens a browser tab at `http://localhost:3200`.
-2. In Chrome, press the install icon at the right of the address bar.
-3. From then on, `scripts/open-app.sh` opens the app instead of a tab. Point a launcher hotkey
-   (Alfred, Raycast, Shortcuts) at it to open the coach from anywhere.
+1. Run `scripts/open-app.sh`. The coach opens in its own window, without tabs or an address bar.
+2. To give it a Dock icon too, open `http://localhost:3200` in a normal Chrome tab and press the
+   install icon at the right of the address bar. From then on, the script opens the installed app and
+   brings back its window when it is already open.
+3. Point a launcher hotkey (Alfred, Raycast, Shortcuts) at the script to open the coach from anywhere.
 
 **Quit** stops the server and closes the window. The app needs its local server, so open it with the
 script and not from the Dock after quitting.

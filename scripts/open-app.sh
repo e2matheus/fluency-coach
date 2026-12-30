@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # Open Fluency Coach as its own app: start its local server when it is not running, then show the
-# installed Chrome app, or a browser tab when it is not installed. How it works: docs/STANDALONE_APP.md
+# installed Chrome app. When it is not installed, show it in a window of its own, without tabs or an
+# address bar. How it works: docs/STANDALONE_APP.md
 #
 #   scripts/open-app.sh                start in the background and return at once
 #   scripts/open-app.sh --foreground   keep the server in this terminal (Ctrl + C stops it)
@@ -41,6 +42,8 @@ show_coach() {
     nohup "$CHROME_BIN" --app-id="$app_id" >/dev/null 2>&1 &
   elif [[ -d "$COACH_APP" ]]; then
     open "$COACH_APP"
+  elif [[ -x "$CHROME_BIN" ]]; then
+    nohup "$CHROME_BIN" --app="$URL" >/dev/null 2>&1 &
   else
     open "$URL"
   fi

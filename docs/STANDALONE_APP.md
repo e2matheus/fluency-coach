@@ -41,7 +41,7 @@ flowchart TD
     wait -- no --> log[Point to the log and end]
     wait -- yes --> show{Installed app found?}
     show -- yes --> launch["Chrome --app-id"]
-    show -- no --> tab[Open a browser tab]
+    show -- no --> window["Chrome --app<br/>its own window, no Dock icon"]
 ```
 
 - **It ends at once.** A launcher runs one script at a time. If the script stayed with the server,
