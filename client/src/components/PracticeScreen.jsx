@@ -4,10 +4,11 @@ import StoriesDialog from './StoriesDialog';
 import TranslatableText from './TranslatableText';
 import { LEVELS, STORIES } from '../data/stories';
 import {
-    PHASES, nextStory, openStory, readState, removeSaved, saveStory, writeState
+    PHASES, nextStory, openStory, readState, removeSaved, saveStory, syncState, writeState
 } from '../lib/practice';
 import createSpeaker from '../lib/speaker';
 
+const browserStorage = () => window.localStorage;
 const speechSupported = 'speechSynthesis' in window;
 
 /** The address of the server's audio for a text, or null to use the browser's voice. */
@@ -29,7 +30,7 @@ const synthesize = async (text, language) => {
 };
 
 const PracticeScreen = () => {
-    const [practice, setPractice] = useState(() => readState(window.localStorage, STORIES, LEVELS));
+    const [practice, setPractice] = useState(() => readState(browserStorage, STORIES, LEVELS));
     const [dialog, setDialog] = useState(null);
     const [notice, setNotice] = useState('');
     const [isReadingStory, setIsReadingStory] = useState(false);
@@ -53,8 +54,15 @@ const PracticeScreen = () => {
     }, []);
 
     useEffect(() => {
-        writeState(window.localStorage, practice);
+        writeState(browserStorage, practice);
     }, [practice]);
+
+    useEffect(() => {
+        const handleStorage = () =>
+            setPractice((current) => syncState(current, readState(browserStorage, STORIES, LEVELS)));
+        window.addEventListener('storage', handleStorage);
+        return () => window.removeEventListener('storage', handleStorage);
+    }, []);
 
     /** Moves to another state of the practice, in silence. */
     const change = (next) => {
@@ -80,7 +88,7 @@ const PracticeScreen = () => {
         const next = saveStory(practice);
         setPractice(next);
         setNotice(
-            writeState(window.localStorage, next)
+            writeState(browserStorage, next)
                 ? `Saved in phase ${phase}.`
                 : 'This browser did not let the coach save the story.'
         );

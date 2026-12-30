@@ -46,9 +46,11 @@ export default function createSpeaker(getAudio) {
     stop();
     const mine = reading;
     for (const text of texts) {
-      const url = await getAudio(text, lang);
+      const pending = getAudio(text, lang);
+      const ended = new Promise((resolve) => { endCurrent = () => resolve(null); });
+      const url = await Promise.race([pending, ended]);
       if (mine !== reading) {
-        if (url) URL.revokeObjectURL(url);
+        pending.then((late) => late && URL.revokeObjectURL(late));
         return;
       }
       await (url ? playAudio(url) : playVoice(text, lang));

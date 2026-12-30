@@ -40,11 +40,14 @@ export function removeSaved(state, id) {
   return { ...state, saved };
 }
 
-/** What was stored, without anything this version does not know: a removed story, a broken value. */
-export function readState(storage, stories, levels) {
+/**
+ * What was stored, without anything this version does not know: a removed story, a broken value.
+ * `getStorage` is a function because a browser that blocks site data throws when it is asked for it.
+ */
+export function readState(getStorage, stories, levels) {
   let stored;
   try {
-    stored = JSON.parse(storage.getItem(KEY));
+    stored = JSON.parse(getStorage().getItem(KEY));
   } catch {
     return START;
   }
@@ -62,10 +65,19 @@ export function readState(storage, stories, levels) {
   };
 }
 
+/**
+ * The state with what another window saved or opened. The story and phase on screen stay. It is the
+ * same object when nothing changed, so two windows do not answer each other forever.
+ */
+export function syncState(state, { saved, seen }) {
+  const same = JSON.stringify([saved, seen]) === JSON.stringify([state.saved, state.seen]);
+  return same ? state : { ...state, saved, seen };
+}
+
 /** Whether it could be stored: a private window can refuse. */
-export function writeState(storage, state) {
+export function writeState(getStorage, state) {
   try {
-    storage.setItem(KEY, JSON.stringify(state));
+    getStorage().setItem(KEY, JSON.stringify(state));
     return true;
   } catch {
     return false;

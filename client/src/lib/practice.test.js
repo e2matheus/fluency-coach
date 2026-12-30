@@ -3,12 +3,12 @@ import { test } from 'node:test';
 
 import { LEVELS, STORIES } from '../data/stories.js';
 import {
-  START, nextStory, openStory, readState, removeSaved, saveStory, wordKey, writeState
+  START, nextStory, openStory, readState, removeSaved, saveStory, syncState, wordKey, writeState
 } from './practice.js';
 
 const memory = (value = null) => {
   let stored = value;
-  return { getItem: () => stored, setItem: (_key, next) => { stored = next; } };
+  return () => ({ getItem: () => stored, setItem: (_key, next) => { stored = next; } });
 };
 const byId = (id) => STORIES.find((story) => story.id === id);
 
@@ -64,5 +64,19 @@ test('starts clean when nothing usable is stored', () => {
   assert.deepEqual(readState(memory('not json'), STORIES, LEVELS), START);
   const old = JSON.stringify({ storyId: 'gone', phase: 9, level: 'x', seen: 'x', saved: { gone: 2, 'the-sun': 7 } });
   assert.deepEqual(readState(memory(old), STORIES, LEVELS), START);
-  assert.equal(writeState({ setItem: () => { throw new Error('full'); } }, START), false);
+  const full = () => ({ setItem: () => { throw new Error('full'); } });
+  const blocked = () => { throw new Error('blocked'); };
+  assert.equal(writeState(full, START), false);
+  assert.equal(writeState(blocked, START), false);
+  assert.deepEqual(readState(blocked, STORIES, LEVELS), START);
+});
+
+test('another window adds its saved stories without changing what is on screen', () => {
+  const mine = openStory(START, byId('the-sun'));
+  const other = saveStory({ ...openStory(mine, byId('rainy-day')), phase: 2 });
+  const synced = syncState(mine, other);
+  assert.deepEqual(synced.saved, { 'rainy-day': 2 });
+  assert.equal(synced.storyId, 'the-sun');
+  assert.equal(synced.phase, 1);
+  assert.equal(syncState(synced, other), synced);
 });

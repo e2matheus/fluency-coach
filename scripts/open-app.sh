@@ -31,16 +31,23 @@ is_coach_up() {
   curl -fsS -m 2 "$URL/api/health" 2>/dev/null | grep -q '"app":"fluency-coach"'
 }
 
+# A value of the installed app, or nothing.
+app_info() {
+  /usr/libexec/PlistBuddy -c "Print :$1" "$COACH_APP/Contents/Info.plist" 2>/dev/null || true
+}
+
 # Chrome is asked to launch the app by its id, as the Dock does. Opening the .app only activates it,
 # which shows nothing when it is running with its window closed.
 show_coach() {
-  local app_id=""
-  if [[ -d "$COACH_APP" ]]; then
-    app_id=$(/usr/libexec/PlistBuddy -c 'Print :CrAppModeShortcutID' "$COACH_APP/Contents/Info.plist" 2>/dev/null || true)
+  local app_id="" installed=0
+  # The installed app keeps the address it was installed with, so it only serves for that port.
+  if [[ "$(app_info CrAppModeShortcutURL)" == "$URL/" ]]; then
+    installed=1
+    app_id=$(app_info CrAppModeShortcutID)
   fi
   if [[ -n "$app_id" && -x "$CHROME_BIN" ]]; then
     nohup "$CHROME_BIN" --app-id="$app_id" >/dev/null 2>&1 &
-  elif [[ -d "$COACH_APP" ]]; then
+  elif [[ "$installed" == 1 ]]; then
     open "$COACH_APP"
   elif [[ -x "$CHROME_BIN" ]]; then
     nohup "$CHROME_BIN" --app="$URL" >/dev/null 2>&1 &
@@ -54,12 +61,14 @@ changed_since() {
   [[ -n "$(find "${@:2}" -newer "$1" -print -quit)" ]]
 }
 
-[[ -d server/node_modules && -d client/node_modules ]] &&
+# npm writes these two files last, so a missing one means that an install did not finish.
+[[ -f server/node_modules/.package-lock.json && -f client/node_modules/.package-lock.json ]] &&
   ! changed_since client/node_modules/.package-lock.json client/package-lock.json &&
   ! changed_since server/node_modules/.package-lock.json server/package-lock.json ||
   npm run setup
 [[ -f client/dist/index.html ]] &&
-  ! changed_since client/dist/index.html client/src client/public client/index.html ||
+  ! changed_since client/dist/index.html client/src client/public client/index.html \
+    client/vite.config.js client/package-lock.json ||
   npm run build
 
 if is_coach_up; then

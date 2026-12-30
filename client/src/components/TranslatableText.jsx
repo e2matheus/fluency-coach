@@ -27,12 +27,17 @@ const TranslatableText = ({ text, hints }) => {
       }
     };
 
+    // With Cmd-Tab the key is released in another app, and this page does not hear it.
+    const handleBlur = () => setIsAltMode(false);
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
     };
   }, []);
 

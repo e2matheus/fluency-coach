@@ -31,7 +31,7 @@ An application that generates stories, in both the native and the target languag
 
 To work on the code, run `npm start` in one terminal and `npm --prefix client run dev` in another,
 and open `http://localhost:5173`. After a change in `client/`, run `npm run build` to see it in the
-app. `npm test` checks the server.
+app. `npm test` checks the server, the stories, the saved progress and the playback.
 
 ## Standalone App
 
@@ -47,6 +47,7 @@ Google Chrome):
 **Quit** stops the server and closes the window. The app needs its local server, so open it with the
 script and not from the Dock after quitting.
 
+Step-by-step guide for a new user: [docs/OPENING_THE_COACH.md](docs/OPENING_THE_COACH.md).
 How it works, with diagrams: [docs/STANDALONE_APP.md](docs/STANDALONE_APP.md).
 
 ## Using the Application
@@ -244,7 +245,7 @@ The application includes an interactive word translation feature that helps user
 
 ### Technical Notes
 
-- Translations are managed through a centralized translation service
+- Each story keeps the hints for its words in `client/src/data/stories.js`
 - Tooltips are positioned dynamically based on viewport space
 - The feature is automatically disabled for Spanish text sections
 - Uses styled-components for consistent styling
