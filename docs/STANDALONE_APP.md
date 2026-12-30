@@ -31,12 +31,12 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    start([open-app.sh]) --> up{"Does /api/health<br/>say fluency-coach?"}
+    start([open-app.sh]) --> ready["Install and build what is<br/>missing or out of date"]
+    ready --> up{"Does /api/health<br/>say fluency-coach?"}
     up -- yes --> show
     up -- no --> busy{Is the port taken?}
     busy -- yes --> stop[Say so and end]
-    busy -- no --> ready["Install and build,<br/>only what is missing"]
-    ready --> run["Start the server detached"]
+    busy -- no --> run["Start the server detached"]
     run --> wait{"Answers within 30 s?"}
     wait -- no --> log[Point to the log and end]
     wait -- yes --> show{Installed app found?}

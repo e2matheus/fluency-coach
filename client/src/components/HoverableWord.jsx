@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { wordKey } from '../lib/practice';
 
 const WordContainer = styled.span`
   position: relative;
-  text-decoration: ${props => props.isAltMode ? 'dashed underline' : 'none'};
+  text-decoration: ${props => props.$hinted ? 'dashed underline' : 'none'};
   text-underline-offset: 3px;
-  cursor: ${props => props.isAltMode ? 'help' : 'inherit'};
+  cursor: ${props => props.$hinted ? 'help' : 'inherit'};
 `;
 
 const TranslationPopup = styled.div`
@@ -52,13 +54,14 @@ const TranslationPopup = styled.div`
   }
 `;
 
-const HoverableWord = ({ word, translation, isAltMode, isEnglish }) => {
+const HoverableWord = ({ word, hint, isAltMode }) => {
   const [showTranslation, setShowTranslation] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const hinted = isAltMode && Boolean(hint);
 
   const handleMouseEnter = (e) => {
-    if (!isAltMode || !isEnglish) return;
-    
+    if (!hinted) return;
+
     const rect = e.target.getBoundingClientRect();
     setPosition({
       x: rect.left + (rect.width / 2),
@@ -69,20 +72,26 @@ const HoverableWord = ({ word, translation, isAltMode, isEnglish }) => {
 
   return (
     <WordContainer 
-      isAltMode={isAltMode && isEnglish}
+      $hinted={hinted}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={() => setShowTranslation(false)}
     >
       {word}
-      {showTranslation && (
+      {showTranslation && hinted && (
         <TranslationPopup position={position}>
-          <div className="title">{word}</div>
-          <div className="translation">{translation.word}</div>
-          <div className="explanation">{translation.explanation}</div>
+          <div className="title">{wordKey(word)}</div>
+          <div className="translation">{hint[0]}</div>
+          <div className="explanation">{hint[1]}</div>
         </TranslationPopup>
       )}
     </WordContainer>
   );
+};
+
+HoverableWord.propTypes = {
+  word: PropTypes.string.isRequired,
+  hint: PropTypes.arrayOf(PropTypes.string),
+  isAltMode: PropTypes.bool.isRequired
 };
 
 export default HoverableWord; 

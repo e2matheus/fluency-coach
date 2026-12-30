@@ -46,6 +46,19 @@ show_coach() {
   fi
 }
 
+# Whether something in the page's code is newer than the file given.
+changed_since() {
+  [[ -n "$(find "${@:2}" -newer "$1" -print -quit)" ]]
+}
+
+[[ -d server/node_modules && -d client/node_modules ]] &&
+  ! changed_since client/node_modules/.package-lock.json client/package-lock.json &&
+  ! changed_since server/node_modules/.package-lock.json server/package-lock.json ||
+  npm run setup
+[[ -f client/dist/index.html ]] &&
+  ! changed_since client/dist/index.html client/src client/public client/index.html ||
+  npm run build
+
 if is_coach_up; then
   show_coach
   exit 0
@@ -55,9 +68,6 @@ if lsof -i ":${PORT}" -sTCP:LISTEN -t >/dev/null 2>&1; then
   echo "Another program is using port ${PORT}. Set PORT to a free one." >&2
   exit 1
 fi
-
-[[ -d server/node_modules && -d client/node_modules ]] || npm run setup
-[[ -f client/dist/index.html ]] || npm run build
 
 if [[ "$FOREGROUND" == 1 ]]; then
   exec node server/index.js

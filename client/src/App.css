@@ -281,3 +281,103 @@ button {
     border-radius: 8px;
     background-color: #1a1a1a;
 }
+
+[aria-pressed='true'],
+[aria-current='true'] {
+    outline: 2px solid #4caf50;
+}
+
+.level-picker {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.top-controls {
+    flex-wrap: wrap;
+}
+
+.top-controls .level-picker {
+    margin-left: auto;
+}
+
+.empty-state .create-story-btn {
+    margin-top: 20px;
+}
+
+.notice {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: 14px;
+    color: #a5d6a7;
+}
+
+.story-focus {
+    margin-top: -8px;
+    color: #bbb;
+}
+
+.sentence-content {
+    text-align: left;
+}
+
+.read-story {
+    margin-top: 12px;
+}
+
+.dialog {
+    width: min(520px, calc(100vw - 32px));
+    max-height: 80vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 20px;
+    border: 1px solid #505050;
+    border-radius: 12px;
+    background-color: #2d2d2d;
+    color: inherit;
+    text-align: left;
+}
+
+.dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.dialog h3,
+.dialog h4 {
+    margin: 0 0 8px;
+}
+
+.dialog-close {
+    margin-top: 16px;
+}
+
+.story-list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.story-list li {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.story-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    text-align: left;
+}
+
+.story-item small {
+    color: #bbb;
+}
+
+.story-item .saved-mark {
+    color: #a5d6a7;
+}
+
+.help-steps li {
+    margin-bottom: 8px;
+}

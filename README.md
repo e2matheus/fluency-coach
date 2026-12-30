@@ -53,8 +53,10 @@ How it works, with diagrams: [docs/STANDALONE_APP.md](docs/STANDALONE_APP.md).
 ### Step-by-Step Practice Guide
 
 1. Initial Setup:
-    - Click "Create New Story" to generate a practice story
-    - Stories contain English and Spanish versions of the same text
+    - Choose a level (Easy, Medium or Hard) and press "Start a story"
+    - There are 12 stories, in English and Spanish, and each one repeats a structure or a sound
+    - ✏️ opens another story of the level, 📚 lists them all, 💾 saves the story and its phase
+    - The coach opens again where you left it. It keeps this in the browser, on your computer
 
 2. Practice Phases:
     - **Phase 1**:
@@ -82,7 +84,7 @@ How it works, with diagrams: [docs/STANDALONE_APP.md](docs/STANDALONE_APP.md).
 graph TD
     A[Start App] --> B{Story Exists?}
     B -->|No| C[Show Welcome Screen]
-    C --> D[Create New Story]
+    C --> D[Choose a level and start]
     B -->|Yes| E[Show Practice Screen]
     E --> F{Select Phase}
     F -->|Phase 1| G[Show Both Languages]
@@ -109,41 +111,19 @@ graph TD
 
 ### Key Features
 
-1. Speech Synthesis:
-    ```javascript
-    const speak = (text, lang = 'en-US') => {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = lang;
-        utterance.rate = 0.9;
-        window.speechSynthesis.speak(utterance);
-    };
-    ```
+1. Speech Synthesis (`client/src/lib/speaker.js`): reads one sentence after another, with the
+   browser's voice or with OpenAI's, and stops when you ask or open something else.
 
 2. Phase Management:
     - State-based UI rendering
     - Conditional content display
     - Progressive learning approach
 
-### Algorithm Concepts
+### Stories
 
-1. Story Structure:
-    ```javascript
-    {
-        title: string,
-        sentences: [
-            {
-                english: string,
-                spanish: string,
-                audioUrl: string
-            }
-        ]
-    }
-    ```
-
-2. Phase Logic:
-    - Phase 1: Display index % 2 === 0
-    - Phase 2: Display index === 0
-    - Phase 3: Audio only
+`client/src/data/stories.js` holds the stories. To add one, copy an entry and change its `id`,
+`title`, `level`, `focus` (what it repeats), `sentences` and `words` (hints for words of the text).
+`npm test` finds a missing translation or a hint for a word that is not in the text.
 
 ## Future Enhancements
 
@@ -178,9 +158,8 @@ graph TD
     - Browser dependency
 
 2. Story Management:
-    - Fixed story content
-    - No persistence
-    - Limited editing
+    - Fixed list of stories
+    - No editing in the app
 
 ## Contributing
 
