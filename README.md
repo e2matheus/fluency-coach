@@ -19,20 +19,34 @@ An application that generates stories, in both the native and the target languag
     npm install
     ```
 
-2. Start the servers:
+2. Open it:
     ```bash
-    # Terminal 1: Start backend server
-    cd server
-    npm run dev
-
-    # Terminal 2: Start frontend server
-    cd client
-    npm run dev
+    # From the project folder
+    scripts/open-app.sh
     ```
 
-3. Access the application:
-    - Open `http://localhost:5173` in your browser
-    - Ensure your browser supports speech synthesis
+    The first run also installs what is missing and builds the page. Speech needs a browser with
+    speech synthesis; an OpenAI key in the server's environment file is optional and only improves
+    the voice.
+
+To work on the code, run `npm start` in one terminal and `npm --prefix client run dev` in another,
+and open `http://localhost:5173`. After a change in `client/`, run `npm run build` to see it in the
+app. `npm test` checks the server.
+
+## Standalone App
+
+Fluency Coach can run as its own app, with its own window, Dock icon and Cmd-Tab entry (macOS and
+Google Chrome):
+
+1. Run `scripts/open-app.sh`. The first time it opens a browser tab at `http://localhost:3200`.
+2. In Chrome, press the install icon at the right of the address bar.
+3. From then on, `scripts/open-app.sh` opens the app instead of a tab. Point a launcher hotkey
+   (Alfred, Raycast, Shortcuts) at it to open the coach from anywhere.
+
+**Quit** stops the server and closes the window. The app needs its local server, so open it with the
+script and not from the Dock after quitting.
+
+How it works, with diagrams: [docs/STANDALONE_APP.md](docs/STANDALONE_APP.md).
 
 ## Using the Application
 
@@ -89,8 +103,9 @@ graph TD
     - `App.css`: Styling and layout
 
 2. Backend (Express):
-    - `index.js`: Server setup and API endpoints
-    - Story management and persistence
+    - `index.js`: Starts the server on this machine only
+    - `app.js`: Serves the built page and the API from one address
+    - `requestGuard.js`: Refuses requests from other sites and devices
 
 ### Key Features
 

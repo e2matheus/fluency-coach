@@ -1,0 +1,12 @@
+{
+  "name": "fluency-coach",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "setup": "npm --prefix server install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "test": "node --test server/app.test.js",
+    "app": "scripts/open-app.sh"
+  }
+}

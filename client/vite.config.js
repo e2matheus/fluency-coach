@@ -7,9 +7,10 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:3001',
+        target: 'http://localhost:3200',
         changeOrigin: true,
-        secure: false,
+        // The server only answers its own page, so the dev page's address is not passed on.
+        configure: (proxy) => proxy.on('proxyReq', (request) => request.removeHeader('origin')),
       }
     }
   }

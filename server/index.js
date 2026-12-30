@@ -1,28 +1,16 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-const path = require('path');
-const ttsRoutes = require('./routes/tts');
+const { createApp } = require('./app');
 
-const app = express();
+const PORT = process.env.PORT || 3200;
+// This machine only, never the network: the server can hold an OpenAI key.
+const HOST = process.env.HOST || '127.0.0.1';
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use('/audio', express.static(path.join(__dirname, 'audio')));
-app.use('/api/tts', ttsRoutes);
-
-// Basic test route
-app.get('/api/test', (req, res) => {
-  res.json({ message: "Server is working!" });
+const server = createApp({ onQuit: () => process.exit(0) }).listen(PORT, HOST, () => {
+  console.log(`Fluency Coach running on http://localhost:${PORT}`);
 });
 
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+server.on('error', (error) => {
+  console.error(`Fluency Coach could not start: ${error.message}`);
+  process.exit(1);
 });
-
-console.log('OpenAI TTS Enabled:', process.env.ENABLE_OPENAI_TTS);
-console.log('OpenAI API Key exists:', !!process.env.OPENAI_API_KEY); 
